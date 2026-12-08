@@ -4,7 +4,7 @@ const hideLoader = () => loader && loader.classList.add('done');
 window.addEventListener('load', () => setTimeout(hideLoader, 600));
 setTimeout(hideLoader, 3500); // fallback
 
-document.getElementById('year').textContent = new Date().getFullYear();
+const yr=document.getElementById('year'); if (yr) yr.textContent = new Date().getFullYear();
 
 // ---------- Nav ----------
 const nav = document.getElementById('nav');
@@ -68,7 +68,7 @@ if (finePointer) {
 }
 
 // ---------- WhatsApp form ----------
-document.getElementById('hireForm').addEventListener('submit', ev => {
+document.getElementById('hireForm')?.addEventListener('submit', ev => {
   ev.preventDefault();
   const f = new FormData(ev.target);
   const msg =
@@ -84,9 +84,11 @@ document.getElementById('hireForm').addEventListener('submit', ev => {
 // ---------- Three.js hero scene ----------
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 (async () => {
+  if (!document.getElementById('hero3d')) return;
   let THREE;
   try { THREE = await import('three'); } catch { return; }
   const canvas = document.getElementById('hero3d');
+  if (!canvas) return;
   const hero = canvas.parentElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -186,3 +188,18 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   };
   render();
 })();
+
+// ---------- Parallax background images ----------
+const parallax = [...document.querySelectorAll('[data-parallax]')];
+if (parallax.length && !reduce) {
+  const onPar = () => {
+    parallax.forEach(img => {
+      const r = img.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
+      img.style.transform = `translateY(${p * -60}px) scale(1.04)`;
+    });
+  };
+  window.addEventListener('scroll', onPar, { passive: true });
+  onPar();
+}
