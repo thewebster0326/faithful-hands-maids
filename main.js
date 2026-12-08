@@ -84,7 +84,7 @@ document.getElementById('hireForm')?.addEventListener('submit', ev => {
     `• Service: ${encodeURIComponent(f.get('service'))}%0A` +
     `• Arrangement: ${encodeURIComponent(f.get('type'))}%0A` +
     (f.get('msg') ? `• Notes: ${encodeURIComponent(f.get('msg'))}` : '');
-  window.open(`https://wa.me/27849642583?text=${msg}`, '_blank', 'noopener');
+  window.open(`https://wa.me/27751795489?text=${msg}`, '_blank', 'noopener');
 });
 
 // ---------- Three.js hero scene ----------

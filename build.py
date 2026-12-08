@@ -16,7 +16,7 @@ CREDIT_URL = "https://thewebster.co.za"
 SITE = [
     # file, nav label, <title>, meta description
     ("index.html", "Home", "Faithful Hands Maids | Domestic Maids & Nannies",
-     "Faithful Hands Maids – verified, trained and reliable housekeepers, nannies, gardeners, caregivers, chefs, drivers and security. No fee for employers. Call or WhatsApp 084 964 2583."),
+     "Faithful Hands Maids – verified, trained and reliable housekeepers, nannies, gardeners, caregivers, chefs, drivers and security. No fee for employers. Call or WhatsApp 075 179 5489."),
     ("about.html", "About", "About Us | Faithful Hands Maids",
      "Learn about Faithful Hands Maids – our mission to connect families with trusted, verified domestic professionals."),
     ("services.html", "Services", "Our Services | Faithful Hands Maids",
@@ -24,7 +24,7 @@ SITE = [
     ("how-it-works.html", "How It Works", "How It Works | Faithful Hands Maids",
      "Three simple steps to finding trusted help for your home. No fee for employers."),
     ("contact.html", "Contact", "Contact Us | Faithful Hands Maids",
-     "Call or WhatsApp 084 964 2583 to request a verified domestic worker for your home."),
+     "Call or WhatsApp 075 179 5489 to request a verified domestic worker for your home."),
 ]
 
 WA_SVG = (PAGES / "parts" / "wa.html").read_text(encoding="utf-8")
@@ -119,8 +119,9 @@ def footer():
       <div>
         <h5>Contact</h5>
         <ul>
-          <li><a href="tel:+27849642583">084 964 2583</a></li>
-          <li><a href="https://wa.me/27849642583" target="_blank" rel="noopener">WhatsApp chat</a></li>
+          <li><a href="tel:+27751795489">075 179 5489</a></li>
+          <li><a href="https://wa.me/27751795489" target="_blank" rel="noopener">WhatsApp chat</a></li>
+          <li><a href="mailto:faithmaids12@gmail.com">faithmaids12@gmail.com</a></li>
           <li>Full-time · Part-time</li>
           <li>Stay-in / Stay-out</li>
         </ul>
@@ -168,7 +169,7 @@ def service_page(i, svc):
         for k, o in enumerate(others)
     )
     prev_s, next_s = SERVICES[i - 1], SERVICES[(i + 1) % len(SERVICES)]
-    wa = "https://wa.me/27849642583?text=" + ("Hi%20Faithful%20Hands%20Maids%2C%20I%27m%20looking%20for%20" + svc["short"].replace(" ", "%20") + ".")
+    wa = "https://wa.me/27751795489?text=" + ("Hi%20Faithful%20Hands%20Maids%2C%20I%27m%20looking%20for%20" + svc["short"].replace(" ", "%20") + ".")
     return f'''
   <section class="page-hero">
     <img src="assets/img/{svc["image"]}" alt="{svc["alt"]}" class="ph-bg" data-parallax />
@@ -180,7 +181,7 @@ def service_page(i, svc):
       <p>{svc["tagline"]}</p>
       <div class="hero-cta">
         <a href="{wa}" target="_blank" rel="noopener" class="btn btn-gold">Hire {svc["short"]} on WhatsApp</a>
-        <a href="tel:+27849642583" class="btn btn-ghost">Call 084 964 2583</a>
+        <a href="tel:+27751795489" class="btn btn-ghost">Call 075 179 5489</a>
       </div>
     </div>
   </section>
@@ -274,7 +275,7 @@ def service_page(i, svc):
 for i, svc in enumerate(SERVICES):
     file = f"{svc['slug']}.html"
     title = f"{svc['name']} | Faithful Hands Maids"
-    desc = f"{svc['tagline']} Verified, trained and background checked. No fee for employers. Call or WhatsApp 084 964 2583."
+    desc = f"{svc['tagline']} Verified, trained and background checked. No fee for employers. Call or WhatsApp 075 179 5489."
     (ROOT / file).write_text(head(title, desc) + nav(file) + "\n  <main>\n" + service_page(i, svc) + "\n  </main>\n" + footer(), encoding="utf-8")
     print("built", file)
 
