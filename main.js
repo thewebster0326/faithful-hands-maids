@@ -119,9 +119,9 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const m = new THREE.Mesh(gemGeos[i % 3], gold);
     const a = (i / 18) * Math.PI * 2;
     const rad = 5 + Math.random() * 4;
-    m.position.set(Math.cos(a) * rad, (Math.random() - 0.5) * 7, Math.sin(a) * rad * 0.5 - 3);
+    m.position.set(Math.cos(a) * rad * 1.3, (Math.random() - 0.5) * 9, -6 - Math.random() * 6);
     m.userData = { speed: 0.2 + Math.random() * 0.6, off: Math.random() * 10 };
-    m.scale.setScalar(0.5 + Math.random() * 0.9);
+    m.scale.setScalar(0.4 + Math.random() * 0.6);
     gems.push(m); scene.add(m);
   }
 
