@@ -11,7 +11,7 @@ PAGES = ROOT / "pages"
 
 # Footer credit for the web designer
 CREDIT_NAME = "The Webster"
-CREDIT_URL = "#"  # TODO: replace with The Webster's website address
+CREDIT_URL = "https://thewebster.co.za"
 
 SITE = [
     # file, nav label, <title>, meta description
