@@ -17,6 +17,12 @@ burger.addEventListener('click', () => {
   burger.classList.toggle('open');
   navLinks.classList.toggle('open');
 });
+document.querySelectorAll('.drop-toggle').forEach(btn => btn.addEventListener('click', e => {
+  e.preventDefault();
+  const li = btn.closest('.has-drop');
+  const open = li.classList.toggle('open');
+  btn.setAttribute('aria-expanded', open);
+}));
 navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
   burger.classList.remove('open');
   navLinks.classList.remove('open');

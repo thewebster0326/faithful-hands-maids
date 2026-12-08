@@ -4,6 +4,7 @@ Edit the shared header/footer here and the page bodies in pages/*.html,
 then run:  python build.py
 """
 from pathlib import Path
+from services_data import SERVICES
 
 ROOT = Path(__file__).parent
 PAGES = ROOT / "pages"
@@ -57,10 +58,27 @@ def head(title, desc):
 
 def nav(current):
     active = ' class="active" aria-current="page"'
-    links = "\n".join(
-        f'      <a href="{f}"{active if f == current else ""}>{label}</a>'
-        for f, label, *_ in SITE
-    )
+    service_files = [f"{s['slug']}.html" for s in SERVICES]
+    items = []
+    for f, label, *_ in SITE:
+        if f == "services.html":
+            in_services = current == f or current in service_files
+            sub = "\n".join(
+                f'          <a href="{s["slug"]}.html"{active if current == s["slug"] + ".html" else ""}>'
+                f'<i>{s["icon"]}</i>{s["name"]}</a>'
+                for s in SERVICES
+            )
+            items.append(f"""      <div class="has-drop">
+        <a href="services.html"{' class="active"' if in_services else ""}>Services</a>
+        <button class="drop-toggle" aria-label="Show services" aria-expanded="false">▾</button>
+        <div class="dropdown">
+          <a href="services.html" class="drop-all">All Services →</a>
+{sub}
+        </div>
+      </div>""")
+        else:
+            items.append(f'      <a href="{f}"{active if f == current else ""}>{label}</a>')
+    links = "\n".join(items)
     return f"""
   <header class="nav" id="nav">
     <a href="index.html" class="brand">
@@ -77,6 +95,7 @@ def nav(current):
 
 
 def footer():
+    service_links = "".join(f'<li><a href="{x["slug"]}.html">{x["name"]}</a></li>' for x in SERVICES)
     page_links = "".join(f'<li><a href="{f}">{label}</a></li>' for f, label, *_ in SITE)
     return f"""
   <footer class="footer">
@@ -95,15 +114,7 @@ def footer():
       </div>
       <div>
         <h5>Services</h5>
-        <ul>
-          <li><a href="services.html#housekeepers">Housekeepers / Maids</a></li>
-          <li><a href="services.html#nannies">Nannies</a></li>
-          <li><a href="services.html#gardeners">Gardeners</a></li>
-          <li><a href="services.html#caregivers">Caregivers</a></li>
-          <li><a href="services.html#chefs">Chefs</a></li>
-          <li><a href="services.html#drivers">Drivers</a></li>
-          <li><a href="services.html#security">Security</a></li>
-        </ul>
+        <ul>{service_links}</ul>
       </div>
       <div>
         <h5>Contact</h5>
@@ -139,6 +150,133 @@ def include(text):
         text = text[:start] + (PAGES / "parts" / f"{name}.html").read_text(encoding="utf-8") + text[end + 2:]
     return text
 
+
+def service_page(i, svc):
+    duties = "".join(f'<li class="reveal" data-delay="{(k % 2) * 80}">{d}</li>' for k, d in enumerate(svc["duties"]))
+    ideal = "".join(
+        f'<div class="value reveal" data-tilt data-delay="{k * 100}"><div class="v-icon">{svc["icon"]}</div><h3>{t}</h3><p>{d}</p></div>'
+        for k, (t, d) in enumerate(svc["ideal"])
+    )
+    faqs = "".join(f'<details class="reveal"{" open" if k == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for k, (q, a) in enumerate(svc["faqs"]))
+    intro = "".join(f"<p>{p}</p>" for p in svc["intro"])
+    others = [x for x in SERVICES if x["slug"] != svc["slug"]][:3] if i == 0 else         [SERVICES[(i + k) % len(SERVICES)] for k in (1, 2, 3)]
+    related = "".join(
+        f'''<a href="{o["slug"]}.html" class="photo-card reveal" data-tilt data-delay="{k * 100}">
+          <img src="assets/img/{o["image"]}" alt="{o["alt"]}" loading="lazy" />
+          <div class="pc-body"><span class="pc-num">EXPLORE</span><h3>{o["name"]}</h3><p>Learn more →</p></div>
+        </a>'''
+        for k, o in enumerate(others)
+    )
+    prev_s, next_s = SERVICES[i - 1], SERVICES[(i + 1) % len(SERVICES)]
+    wa = "https://wa.me/27849642583?text=" + ("Hi%20Faithful%20Hands%20Maids%2C%20I%27m%20looking%20for%20" + svc["short"].replace(" ", "%20") + ".")
+    return f'''
+  <section class="page-hero">
+    <img src="assets/img/{svc["image"]}" alt="{svc["alt"]}" class="ph-bg" data-parallax />
+    <div class="ph-overlay"></div>
+    <div class="container ph-content reveal">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="services.html">Services</a><span>/</span><b>{svc["name"]}</b></nav>
+      <span class="eyebrow">{svc["name"]}</span>
+      <h1>{svc["headline"]}</h1>
+      <p>{svc["tagline"]}</p>
+      <div class="hero-cta">
+        <a href="{wa}" target="_blank" rel="noopener" class="btn btn-gold">Hire {svc["short"]} on WhatsApp</a>
+        <a href="tel:+27849642583" class="btn btn-ghost">Call 084 964 2583</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="split-media reveal" data-tilt>
+        <img src="assets/img/{svc["image"]}" alt="{svc["alt"]}" loading="lazy" />
+        <div class="media-badge"><b>0{i + 1}</b><span>{svc["short"]}<br />verified</span></div>
+      </div>
+      <div class="split-copy reveal" data-delay="150">
+        <span class="eyebrow">Overview</span>
+        <h2 class="h2">Trusted {svc["short"].lower()} for <span class="gold-text">your home</span></h2>
+        {intro}
+        <ul class="check-list"><li>ID &amp; reference verified</li><li>Background checked</li><li>No fee for employers</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section duties">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">What's Included</span>
+        <h2>How our {svc["short"].lower()} <span class="gold-text">help you</span></h2>
+        <p>Duties are agreed with you before placement. Here's what our {svc["short"].lower()} typically take care of:</p>
+      </div>
+      <ul class="duty-grid">{duties}</ul>
+    </div>
+  </section>
+
+  <section class="section values">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Perfect For</span>
+        <h2>Who it's <span class="gold-text">ideal for</span></h2>
+      </div>
+      <div class="value-grid">{ideal}</div>
+    </div>
+  </section>
+
+  <section class="section arrangements-strip">
+    <div class="container arr-strip reveal">
+      <div><b>Full-time</b><span>5+ days a week</span></div>
+      <div><b>Part-time</b><span>Days that suit you</span></div>
+      <div><b>Stay-in</b><span>Live-in support</span></div>
+      <div><b>Stay-out</b><span>Daily help</span></div>
+    </div>
+  </section>
+
+  <section class="section faq">
+    <div class="container faq-wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Questions</span>
+        <h2>{svc["short"]} <span class="gold-text">FAQ</span></h2>
+      </div>
+      <div class="accordion">{faqs}</div>
+    </div>
+  </section>
+
+  <section class="section related">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">More Services</span>
+        <h2>You may also <span class="gold-text">need</span></h2>
+      </div>
+      <div class="photo-cards">{related}</div>
+      <div class="svc-pager reveal">
+        <a href="{prev_s["slug"]}.html">← {prev_s["name"]}</a>
+        <a href="services.html">All services</a>
+        <a href="{next_s["slug"]}.html">{next_s["name"]} →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="image-band short">
+    <img src="assets/img/family.jpg" alt="A happy family at home" loading="lazy" class="band-bg" data-parallax />
+    <div class="band-overlay"></div>
+    <div class="container band-content reveal">
+      <span class="eyebrow">Ready When You Are</span>
+      <h2>Find your {svc["short"].lower()} <span class="script big">today.</span></h2>
+      <p>Tell us what you need. No fee for employers.</p>
+      <div class="hero-cta">
+        <a href="{wa}" target="_blank" rel="noopener" class="btn btn-gold">WhatsApp Us</a>
+        <a href="contact.html" class="btn btn-ghost">Request a Match</a>
+      </div>
+    </div>
+  </section>
+'''
+
+
+for i, svc in enumerate(SERVICES):
+    file = f"{svc['slug']}.html"
+    title = f"{svc['name']} | Faithful Hands Maids"
+    desc = f"{svc['tagline']} Verified, trained and background checked. No fee for employers. Call or WhatsApp 084 964 2583."
+    (ROOT / file).write_text(head(title, desc) + nav(file) + "\n  <main>\n" + service_page(i, svc) + "\n  </main>\n" + footer(), encoding="utf-8")
+    print("built", file)
 
 for file, _label, title, desc in SITE:
     body = include((PAGES / file).read_text(encoding="utf-8"))
