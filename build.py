@@ -13,6 +13,11 @@ PAGES = ROOT / "pages"
 CREDIT_NAME = "The Webster"
 CREDIT_URL = "https://thewebster.co.za"
 
+# Live address of the site (used for canonical links and the sitemap)
+SITE_URL = "https://thewebster0326.github.io/faithful-hands-maids/"
+# Google Search Console verification token (meta tag content)
+GSC_TOKEN = ""
+
 SITE = [
     # file, nav label, <title>, meta description
     ("index.html", "Home", "Faithful Hands Maids | Domestic Maids & Nannies",
@@ -30,7 +35,9 @@ SITE = [
 WA_SVG = (PAGES / "parts" / "wa.html").read_text(encoding="utf-8")
 
 
-def head(title, desc):
+def head(title, desc, file):
+    url = SITE_URL + ("" if file == "index.html" else file)
+    gsc = f'\n  <meta name="google-site-verification" content="{GSC_TOKEN}" />' if GSC_TOKEN else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,10 +45,12 @@ def head(title, desc):
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   <meta name="description" content="{desc}" />
-  <meta name="theme-color" content="#0a1a40" />
+  <meta name="theme-color" content="#0a1a40" />{gsc}
+  <link rel="canonical" href="{url}" />
+  <meta property="og:url" content="{url}" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
-  <meta property="og:image" content="assets/img/team.jpg" />
+  <meta property="og:image" content="{SITE_URL}assets/img/team.jpg" />
   <link rel="icon" href="assets/logo-emblem.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -276,10 +285,31 @@ for i, svc in enumerate(SERVICES):
     file = f"{svc['slug']}.html"
     title = f"{svc['name']} | Faithful Hands Maids"
     desc = f"{svc['tagline']} Verified, trained and background checked. No fee for employers. Call or WhatsApp 075 179 5489."
-    (ROOT / file).write_text(head(title, desc) + nav(file) + "\n  <main>\n" + service_page(i, svc) + "\n  </main>\n" + footer(), encoding="utf-8")
+    (ROOT / file).write_text(head(title, desc, file) + nav(file) + "\n  <main>\n" + service_page(i, svc) + "\n  </main>\n" + footer(), encoding="utf-8")
     print("built", file)
 
 for file, _label, title, desc in SITE:
     body = include((PAGES / file).read_text(encoding="utf-8"))
-    (ROOT / file).write_text(head(title, desc) + nav(file) + "\n  <main>\n" + body + "\n  </main>\n" + footer(), encoding="utf-8")
+    (ROOT / file).write_text(head(title, desc, file) + nav(file) + "\n  <main>\n" + body + "\n  </main>\n" + footer(), encoding="utf-8")
     print("built", file)
+
+
+# Sitemap and robots.txt for search engines
+from datetime import date
+
+
+def page_url(f):
+    return SITE_URL + ("" if f == "index.html" else f)
+
+
+pages = ["index.html"] + [f for f, *_ in SITE if f != "index.html"] + [s["slug"] + ".html" for s in SERVICES]
+today = date.today().isoformat()
+urls = "".join(
+    "  <url><loc>" + page_url(f) + "</loc><lastmod>" + today + "</lastmod><priority>"
+    + ("1.0" if f == "index.html" else "0.8") + "</priority></url>\n"
+    for f in pages)
+(ROOT / "sitemap.xml").write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + urls + "</urlset>\n", encoding="utf-8")
+(ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n", encoding="utf-8")
+print("built sitemap.xml and robots.txt")
