@@ -14,7 +14,8 @@ CREDIT_NAME = "The Webster"
 CREDIT_URL = "https://thewebster.co.za"
 
 # Live address of the site (used for canonical links and the sitemap)
-SITE_URL = "https://thewebster0326.github.io/faithful-hands-maids/"
+import os
+SITE_URL = os.environ.get("SITE_URL", "https://thewebster0326.github.io/faithful-hands-maids/")
 # Google Search Console verification token (meta tag content)
 GSC_TOKEN = ""
 
