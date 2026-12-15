@@ -625,3 +625,29 @@ a { color: inherit; text-decoration: none; }
 .flyer-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
 .btn.flyer-share { color: var(--navy-800); border-color: var(--gold); background: transparent; }
 .btn.flyer-share:hover { background: rgba(212,175,55,.12); }
+
+/* Area landing pages */
+.value-grid.three { grid-template-columns: repeat(3, 1fr); }
+.area-chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+.area-chips.center { justify-content: center; margin-top: 0; }
+.area-chip { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px; border: 1px solid rgba(212,175,55,.45); background: #fff; color: var(--navy-800); font-size: .88rem; font-weight: 600; transition: transform .25s, background .25s, border-color .25s; }
+.area-chip i { font-style: normal; color: var(--gold-dark); }
+.area-chip:hover { transform: translateY(-3px); border-color: var(--gold); background: rgba(212,175,55,.1); }
+.area-chip.gold { background: var(--gold-grad); border-color: transparent; color: var(--navy-900); }
+.area-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; perspective: 1400px; }
+.area-card { position: relative; display: block; border-radius: 22px; overflow: hidden; min-height: 260px; color: #fff; box-shadow: 0 30px 60px -30px rgba(10,26,64,.6); transform-style: preserve-3d; }
+.area-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.area-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,14,38,.05) 20%, rgba(5,14,38,.92)); }
+.area-card:hover img { transform: scale(1.06); }
+.area-card > div { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px; z-index: 1; transform: translateZ(30px); }
+.area-card span { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-light); }
+.area-card h3 { font-family: var(--serif); font-size: 1.7rem; margin: 4px 0 6px; }
+.area-card p { font-size: .82rem; color: rgba(255,255,255,.78); }
+.area-group + .area-group { padding-top: 0; }
+.footer-areas { padding: 0 0 28px; }
+.footer-areas h5 { margin-bottom: 10px; }
+.footer-areas p { font-size: .84rem; line-height: 2; color: rgba(255,255,255,.6); }
+.footer-areas a { color: rgba(255,255,255,.75); }
+.footer-areas a:hover { color: var(--gold-light); }
+@media (max-width: 980px) { .area-grid, .value-grid.three { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .area-grid, .value-grid.three { grid-template-columns: 1fr; } }

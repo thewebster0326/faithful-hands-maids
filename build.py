@@ -5,6 +5,7 @@ then run:  python build.py
 """
 from pathlib import Path
 from services_data import SERVICES
+from areas_data import AREAS, GROUPS
 
 ROOT = Path(__file__).parent
 PAGES = ROOT / "pages"
@@ -29,6 +30,8 @@ SITE = [
      "Housekeepers, nannies, gardeners, caregivers, chefs, drivers and security – full-time, part-time, stay-in or stay-out."),
     ("how-it-works.html", "How It Works", "How It Works | Faithful Hands Maids",
      "Three simple steps to finding trusted help for your home. No fee for employers."),
+    ("areas.html", "Areas", "Areas We Serve | Faithful Hands Maids",
+     "Domestic workers, maids, nannies, gardeners, caregivers, chefs, drivers and security in Sandton, Bryanston, Fourways, Steyn City, Dainfern, Waterkloof, Menlyn and more."),
     ("contact.html", "Contact", "Contact Us | Faithful Hands Maids",
      "Call or WhatsApp 075 179 5489 to request a verified domestic worker for your home."),
 ]
@@ -87,7 +90,8 @@ def nav(current):
         </div>
       </div>""")
         else:
-            items.append(f'      <a href="{f}"{active if f == current else ""}>{label}</a>')
+            on = f == current or (f == "areas.html" and current.startswith("maids-"))
+            items.append(f'      <a href="{f}"{active if on else ""}>{label}</a>')
     links = "\n".join(items)
     return f"""
   <header class="nav" id="nav">
@@ -107,6 +111,7 @@ def nav(current):
 def footer():
     service_links = "".join(f'<li><a href="{x["slug"]}.html">{x["name"]}</a></li>' for x in SERVICES)
     page_links = "".join(f'<li><a href="{f}">{label}</a></li>' for f, label, *_ in SITE)
+    area_links = " · ".join(f'<a href="maids-{a["slug"]}.html">{a["name"]}</a>' for a in AREAS)
     return f"""
   <footer class="footer">
     <div class="container footer-grid">
@@ -136,6 +141,10 @@ def footer():
           <li>Stay-in / Stay-out</li>
         </ul>
       </div>
+    </div>
+    <div class="container footer-areas">
+      <h5>Areas we serve</h5>
+      <p>{area_links}</p>
     </div>
     <div class="footer-bottom">
       <span>© <span id="year"></span> Faithful Hands Maids — Trusted Care. Faithful Service.</span>
@@ -282,6 +291,186 @@ def service_page(i, svc):
 '''
 
 
+
+SVC = {s["slug"]: s for s in SERVICES}
+AREA = {a["slug"]: a for a in AREAS}
+
+
+def wa_link(text):
+    from urllib.parse import quote
+    return "https://wa.me/27751795489?text=" + quote(text)
+
+
+def area_page(a):
+    intro = "".join(f"<p>{p}</p>" for p in a["intro"])
+    highlights = "".join(
+        f'<div class="value reveal" data-tilt data-delay="{k * 100}"><div class="v-icon">{"✦✓♥"[k]}</div><h3>{t}</h3><p>{d}</p></div>'
+        for k, (t, d) in enumerate(a["highlights"]))
+    top = "".join(
+        f"""<a href="{SVC[x]["slug"]}.html" class="photo-card reveal" data-tilt data-delay="{k * 100}">
+          <img src="assets/img/{SVC[x]["image"]}" alt="{SVC[x]["alt"]}" loading="lazy" />
+          <div class="pc-body"><span class="pc-num">POPULAR IN {a["name"].upper()}</span><h3>{SVC[x]["name"]}</h3><p>{SVC[x]["tagline"]}</p></div>
+        </a>""" for k, x in enumerate(a["top"]))
+    chips = "".join(f'<a href="{x["slug"]}.html" class="area-chip"><i>{x["icon"]}</i>{x["name"]}</a>' for x in SERVICES)
+    nearby = "".join(f'<a href="maids-{n}.html" class="area-chip">{AREA[n]["name"]} →</a>' for n in a["nearby"])
+    q, ans = a["local_faq"]
+    faqs = [
+        (q, ans),
+        (f"Is there a fee for families in {a['name']}?", "No. There is no placement fee for employers. You only agree the helper's wages and working arrangement directly with them."),
+        ("Are your workers checked?", "Yes. Every candidate is ID and reference checked before we recommend them, and we encourage you to interview them and arrange a trial."),
+        ("Full-time, part-time, stay-in or stay-out?", f"All four. Tell us what suits your {'estate home' if a['kind'] == 'estate' else 'home'} and we'll match you with someone available for that arrangement."),
+    ]
+    faq_html = "".join(f'<details class="reveal"{" open" if k == 0 else ""}><summary>{fq}</summary><p>{fa}</p></details>' for k, (fq, fa) in enumerate(faqs))
+    wa = wa_link(f"Hi Faithful Hands Maids, I'm looking for domestic help in {a['name']}.")
+    where = "estate" if a["kind"] == "estate" else "area"
+    return f"""
+  <section class="page-hero">
+    <img src="assets/img/{a["image"]}" alt="Domestic worker helping a family in {a["name"]}" class="ph-bg" data-parallax />
+    <div class="ph-overlay"></div>
+    <div class="container ph-content reveal">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="areas.html">Areas</a><span>/</span><b>{a["name"]}</b></nav>
+      <span class="eyebrow">{a["group"]} · {a["name"]}</span>
+      <h1>{a["headline"]}</h1>
+      <p>{a["tagline"]}</p>
+      <div class="hero-cta">
+        <a href="{wa}" target="_blank" rel="noopener" class="btn btn-gold">WhatsApp Us About {a["name"]}</a>
+        <a href="tel:+27751795489" class="btn btn-ghost">Call 075 179 5489</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div class="split-media reveal" data-tilt>
+        <img src="assets/img/{a["image"]}" alt="Trusted domestic staff in {a["name"]}" loading="lazy" />
+        <div class="media-badge"><b>0</b><span>Fee for<br />employers</span></div>
+      </div>
+      <div class="split-copy reveal" data-delay="150">
+        <span class="eyebrow">Domestic Staff in {a["name"]}</span>
+        <h2 class="h2">Help you can trust in <span class="gold-text">{a["name"]}</span></h2>
+        {intro}
+        <ul class="check-list"><li>ID &amp; reference verified</li><li>Interviewed &amp; matched to your home</li><li>No fee for employers</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section values">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Why {a["name"]} Families Choose Us</span>
+        <h2>Made for your <span class="gold-text">{where}</span></h2>
+      </div>
+      <div class="value-grid three">{highlights}</div>
+    </div>
+  </section>
+
+  <section class="section related">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Most Requested</span>
+        <h2>Popular in <span class="gold-text">{a["name"]}</span></h2>
+        <p>We place all seven types of domestic staff in {a["name"]}. These are the ones families here ask for most.</p>
+      </div>
+      <div class="photo-cards">{top}</div>
+      <div class="area-chips reveal">{chips}</div>
+    </div>
+  </section>
+
+  <section class="section arrangements-strip">
+    <div class="container arr-strip reveal">
+      <div><b>Full-time</b><span>5+ days a week</span></div>
+      <div><b>Part-time</b><span>Days that suit you</span></div>
+      <div><b>Stay-in</b><span>Live-in support</span></div>
+      <div><b>Stay-out</b><span>Daily help</span></div>
+    </div>
+  </section>
+
+  <section class="section faq">
+    <div class="container faq-wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Questions</span>
+        <h2>{a["name"]} <span class="gold-text">FAQ</span></h2>
+      </div>
+      <div class="accordion">{faq_html}</div>
+    </div>
+  </section>
+
+  <section class="section nearby">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Nearby</span>
+        <h2>We also serve <span class="gold-text">nearby areas</span></h2>
+      </div>
+      <div class="area-chips center reveal">{nearby}<a href="areas.html" class="area-chip gold">All areas</a></div>
+    </div>
+  </section>
+
+  <section class="image-band short">
+    <img src="assets/img/family.jpg" alt="A happy family at home" loading="lazy" class="band-bg" data-parallax />
+    <div class="band-overlay"></div>
+    <div class="container band-content reveal">
+      <span class="eyebrow">{a["name"]}</span>
+      <h2>Find your helper <span class="script big">today.</span></h2>
+      <p>Tell us what you need in {a["name"]}. No fee for employers.</p>
+      <div class="hero-cta">
+        <a href="{wa}" target="_blank" rel="noopener" class="btn btn-gold">WhatsApp Us</a>
+        <a href="contact.html" class="btn btn-ghost">Request a Match</a>
+      </div>
+    </div>
+  </section>
+"""
+
+
+def areas_hub():
+    groups = ""
+    for g in GROUPS:
+        cards = "".join(
+            f"""<a href="maids-{a["slug"]}.html" class="area-card reveal" data-tilt data-delay="{(k % 3) * 100}">
+            <img src="assets/img/{a["image"]}" alt="Domestic staff in {a["name"]}" loading="lazy" />
+            <div><span>{"Estate" if a["kind"] == "estate" else "Suburb"}</span><h3>{a["name"]}</h3><p>{SVC[a["top"][0]]["name"]} · {SVC[a["top"][1]]["name"]} · {SVC[a["top"][2]]["name"]}</p></div>
+          </a>""" for k, a in enumerate(x for x in AREAS if x["group"] == g))
+        groups += f"""
+  <section class="section area-group">
+    <div class="container">
+      <div class="section-head reveal"><span class="eyebrow">{g}</span><h2>{g.split(" ")[0]} <span class="gold-text">{" ".join(g.split(" ")[1:])}</span></h2></div>
+      <div class="area-grid">{cards}</div>
+    </div>
+  </section>"""
+    return f"""
+  <section class="page-hero short">
+    <img src="assets/img/team.jpg" alt="The Faithful Hands Maids team" class="ph-bg" data-parallax />
+    <div class="ph-overlay"></div>
+    <div class="container ph-content reveal">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><b>Areas</b></nav>
+      <span class="eyebrow">Areas We Serve</span>
+      <h1>Trusted help across <span class="gold-text">Johannesburg &amp; Pretoria.</span></h1>
+      <p>We place verified domestic staff in Gauteng's leading suburbs and estates. Find your area below.</p>
+    </div>
+  </section>
+{groups}
+  <section class="image-band short">
+    <img src="assets/img/family.jpg" alt="A happy family at home" loading="lazy" class="band-bg" data-parallax />
+    <div class="band-overlay"></div>
+    <div class="container band-content reveal">
+      <span class="eyebrow">Don't See Your Area?</span>
+      <h2>We may still <span class="script big">help.</span></h2>
+      <p>Contact us and tell us where you live. No fee for employers.</p>
+      <div class="hero-cta">
+        <a href="https://wa.me/27751795489" target="_blank" rel="noopener" class="btn btn-gold">WhatsApp Us</a>
+        <a href="contact.html" class="btn btn-ghost">Request a Match</a>
+      </div>
+    </div>
+  </section>
+"""
+
+
+for a in AREAS:
+    file = f"maids-{a['slug']}.html"
+    title = f"Maids, Nannies & Domestic Workers in {a['name']} | Faithful Hands Maids"
+    desc = f"{a['tagline']} ID & reference checked. No fee for employers. Call or WhatsApp 075 179 5489."
+    (ROOT / file).write_text(head(title, desc, file) + nav(file) + "\n  <main>\n" + area_page(a) + "\n  </main>\n" + footer(), encoding="utf-8")
+    print("built", file)
+
 for i, svc in enumerate(SERVICES):
     file = f"{svc['slug']}.html"
     title = f"{svc['name']} | Faithful Hands Maids"
@@ -290,7 +479,7 @@ for i, svc in enumerate(SERVICES):
     print("built", file)
 
 for file, _label, title, desc in SITE:
-    body = include((PAGES / file).read_text(encoding="utf-8"))
+    body = areas_hub() if file == "areas.html" else include((PAGES / file).read_text(encoding="utf-8"))
     (ROOT / file).write_text(head(title, desc, file) + nav(file) + "\n  <main>\n" + body + "\n  </main>\n" + footer(), encoding="utf-8")
     print("built", file)
 
@@ -303,7 +492,7 @@ def page_url(f):
     return SITE_URL + ("" if f == "index.html" else f)
 
 
-pages = ["index.html"] + [f for f, *_ in SITE if f != "index.html"] + [s["slug"] + ".html" for s in SERVICES]
+pages = ["index.html"] + [f for f, *_ in SITE if f != "index.html"] + [s["slug"] + ".html" for s in SERVICES] + ["maids-" + a["slug"] + ".html" for a in AREAS]
 today = date.today().isoformat()
 urls = "".join(
     "  <url><loc>" + page_url(f) + "</loc><lastmod>" + today + "</lastmod><priority>"
