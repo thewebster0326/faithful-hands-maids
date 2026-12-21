@@ -368,3 +368,10 @@ AREAS = [
         "nearby": ["steyn-city", "waterfall-estate", "fourways"],
     },
 ]
+
+
+# KwaZulu-Natal pages (Pietermaritzburg, Hilton, Howick)
+from areas_kzn import AREAS as _KZN_AREAS, GROUPS as _KZN_GROUPS
+
+GROUPS += _KZN_GROUPS
+AREAS += _KZN_AREAS

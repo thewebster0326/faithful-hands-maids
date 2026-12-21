@@ -31,7 +31,7 @@ SITE = [
     ("how-it-works.html", "How It Works", "How It Works | Faithful Hands Maids",
      "Three simple steps to finding trusted help for your home. No fee for employers."),
     ("areas.html", "Areas", "Areas We Serve | Faithful Hands Maids",
-     "Domestic workers, maids, nannies, gardeners, caregivers, chefs, drivers and security in Sandton, Bryanston, Fourways, Steyn City, Dainfern, Waterkloof, Menlyn and more."),
+     "Domestic workers, maids, nannies, gardeners, caregivers, chefs, drivers and security in Sandton, Bryanston, Fourways, Steyn City, Waterkloof, Pietermaritzburg, Hilton, Howick and more."),
     ("contact.html", "Contact", "Contact Us | Faithful Hands Maids",
      "Call or WhatsApp 075 179 5489 to request a verified domestic worker for your home."),
 ]
@@ -111,7 +111,10 @@ def nav(current):
 def footer():
     service_links = "".join(f'<li><a href="{x["slug"]}.html">{x["name"]}</a></li>' for x in SERVICES)
     page_links = "".join(f'<li><a href="{f}">{label}</a></li>' for f, label, *_ in SITE)
-    area_links = " · ".join(f'<a href="maids-{a["slug"]}.html">{a["name"]}</a>' for a in AREAS)
+    def links(xs):
+        return " · ".join(f'<a href="maids-{a["slug"]}.html">{a["name"]}</a>' for a in xs)
+    area_links = ("<b>Gauteng:</b> " + links(a for a in AREAS if not a.get("city"))
+                  + "<br /><b>KwaZulu-Natal:</b> " + links(a for a in AREAS if a.get("city")))
     return f"""
   <footer class="footer">
     <div class="container footer-grid">
@@ -329,7 +332,7 @@ def area_page(a):
     <div class="ph-overlay"></div>
     <div class="container ph-content reveal">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="areas.html">Areas</a><span>/</span><b>{a["name"]}</b></nav>
-      <span class="eyebrow">{a["group"]} · {a["name"]}</span>
+      <span class="eyebrow">{a["group"].replace("&", "&amp;")} · {a["name"]}</span>
       <h1>{a["headline"]}</h1>
       <p>{a["tagline"]}</p>
       <div class="hero-cta">
@@ -432,7 +435,7 @@ def areas_hub():
         groups += f"""
   <section class="section area-group">
     <div class="container">
-      <div class="section-head reveal"><span class="eyebrow">{g}</span><h2>{g.split(" ")[0]} <span class="gold-text">{" ".join(g.split(" ")[1:])}</span></h2></div>
+      <div class="section-head reveal"><span class="eyebrow">{g.replace("&", "&amp;")}</span><h2>{g.split(" ")[0]} <span class="gold-text">{" ".join(g.split(" ")[1:]).replace("&", "&amp;")}</span></h2></div>
       <div class="area-grid">{cards}</div>
     </div>
   </section>"""
@@ -443,8 +446,8 @@ def areas_hub():
     <div class="container ph-content reveal">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><b>Areas</b></nav>
       <span class="eyebrow">Areas We Serve</span>
-      <h1>Trusted help across <span class="gold-text">Johannesburg &amp; Pretoria.</span></h1>
-      <p>We place verified domestic staff in Gauteng's leading suburbs and estates. Find your area below.</p>
+      <h1>Trusted help across <span class="gold-text">Gauteng &amp; KwaZulu-Natal.</span></h1>
+      <p>We place verified domestic staff in leading suburbs and estates in Johannesburg, Pretoria, Pietermaritzburg, Hilton and Howick. Find your area below.</p>
     </div>
   </section>
 {groups}
@@ -466,7 +469,8 @@ def areas_hub():
 
 for a in AREAS:
     file = f"maids-{a['slug']}.html"
-    title = f"Maids, Nannies & Domestic Workers in {a['name']} | Faithful Hands Maids"
+    place = a["name"] + (f", {a['city']}" if a.get("city") and a["city"] not in a["name"] else "")
+    title = f"Maids, Nannies & Domestic Workers in {place} | Faithful Hands Maids"
     desc = f"{a['tagline']} ID & reference checked. No fee for employers. Call or WhatsApp 075 179 5489."
     (ROOT / file).write_text(head(title, desc, file) + nav(file) + "\n  <main>\n" + area_page(a) + "\n  </main>\n" + footer(), encoding="utf-8")
     print("built", file)
